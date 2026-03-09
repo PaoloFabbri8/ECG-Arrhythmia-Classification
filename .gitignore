@@ -1,0 +1,24 @@
+# Python cache e artefatti
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+
+# Ambienti virtuali
+.venv/
+venv/
+env/
+ECG/
+
+# Notebook
+.ipynb_checkpoints/
+
+# Dati e modelli (non versionati)
+data/
+models/
+
+# File vari IDE / OS
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
