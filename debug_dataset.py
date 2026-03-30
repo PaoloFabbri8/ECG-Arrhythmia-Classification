@@ -21,6 +21,14 @@ def print_class_distribution(name: str, y: np.ndarray) -> None:
         print(f"  Class {cls}: {cnt} ({pct:.2f}%)")
 
 
+def print_unique_counts(name: str, y: np.ndarray) -> None:
+    """Print np.unique(y, return_counts=True) in a readable way."""
+    unique_labels, counts = np.unique(y, return_counts=True)
+    print(f"{name} np.unique(y, return_counts=True):")
+    print("  labels:", unique_labels)
+    print("  counts:", counts)
+
+
 def main() -> None:
     # Add src to path so we can import the local package
     import sys
@@ -33,6 +41,7 @@ def main() -> None:
     from ecg_arrhythmia.data.dataset import (  # type: ignore[import-untyped]
         build_record_beat_dataset,
         build_train_val_test_splits,
+        get_fixed_split_record_ids,
     )
 
     db_path = (
@@ -45,21 +54,23 @@ def main() -> None:
     print("Using database path:", db_path)
 
     # 1) Quick check on a single record
-    # Use a standard MIT-BIH record id (e.g. "100")
-    record_name = "100"
+    # Accepts canonical id or alias like "x_108"
+    record_name = "x_108"
     print(f"\n=== Single-record dataset check: {record_name} ===")
     X_rec, y_rec = build_record_beat_dataset(record_name, db_path)
     print("X_rec shape:", X_rec.shape)
     print("y_rec shape:", y_rec.shape)
+    print_unique_counts(f"Record {record_name}", y_rec)
     print_class_distribution(f"Record {record_name}", y_rec)
 
     # 2) Full train/val/test split check
-    print("\n=== Train / Validation / Test split check (DS1/DS2) ===")
-    X_train, y_train, X_val, y_val, X_test, y_test = build_train_val_test_splits(
-        db_path,
-        val_frac=0.2,
-        random_state=42,
-    )
+    print("\n=== Train / Validation / Test split check (fixed JSON policy) ===")
+    train_record_ids, val_record_ids, test_record_ids = get_fixed_split_record_ids(db_path)
+    print(f"Train records ({len(train_record_ids)}): {train_record_ids}")
+    print(f"Validation records ({len(val_record_ids)}): {val_record_ids}")
+    print(f"Test records ({len(test_record_ids)}): {test_record_ids}")
+
+    X_train, y_train, X_val, y_val, X_test, y_test = build_train_val_test_splits(db_path)
 
     print("X_train shape:", X_train.shape)
     print("X_val shape:", X_val.shape)

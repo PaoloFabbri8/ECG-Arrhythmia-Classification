@@ -107,10 +107,16 @@ To go from one record to the entire database, we implemented functions that:
   - DS1: records with numeric id `< 200` (e.g. 108–124) → **training set**
   - DS2: records with numeric id `≥ 200` (e.g. 220–234) → used for **validation + test**
   - `get_ds1_ds2_record_ids(db_path)` finds which record IDs belong to DS1 and DS2.
-  - `build_train_val_test_splits(db_path, val_frac=0.2, random_state=42, ...)`:
-    - uses all DS1 as **train**,
-    - splits DS2 into **validation** and **test** according to `val_frac`,
+  - Fixed split policy is stored in `src/ecg_arrhythmia/data/split_policy_mitbih.json` and includes explicit lists:
+    - `train_records`
+    - `val_records`
+    - `test_records`
+  - `get_fixed_split_record_ids(db_path, split_config_path=None)` loads and validates the policy.
+  - `build_train_val_test_splits(db_path, split_config_path=None, ...)`:
+    - loads train/val/test record IDs from the JSON policy,
+    - builds datasets with exactly those records,
     - returns `X_train, y_train, X_val, y_val, X_test, y_test`.
+  - This makes experiments **fully reproducible and traceable** across runs.
 
 #### 2.5. Dealing with class imbalance (preparation step)
 
